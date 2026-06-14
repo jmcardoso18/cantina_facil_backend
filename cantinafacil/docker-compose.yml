@@ -1,0 +1,41 @@
+version: '3.8'
+
+services:
+  cantina-db:
+    image: mysql:8.0
+    container_name: cantina-mysql-db
+    restart: always
+    environment:
+      MYSQL_DATABASE: cantina_facil
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_USER: cantina
+      MYSQL_PASSWORD: cantina123
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    networks:
+      - cantina-network
+
+  cantina-backend:
+    image: jamila1810/cantinafacil:latest
+    container_name: cantina-java-backend
+    ports:
+      - "8080:8080"
+    environment:
+      DB_HOST: cantina-db
+      DB_PORT: 3306
+      DB_NAME: cantina_facil
+      DB_USER: cantina
+      DB_PASSWORD: cantina123
+    depends_on:
+      - cantina-db
+    networks:
+      - cantina-network
+
+volumes:
+  mysql_data:
+
+networks:
+  cantina-network:
+    driver: bridge
